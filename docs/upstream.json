@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/cursor/plugins",
+  "commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+  "retrieved": "2026-12-06",
+  "files": [
+    {
+      "path": "pstack/LICENSE",
+      "url": "https://github.com/cursor/plugins/blob/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack/LICENSE",
+      "sha256": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e"
+    },
+    {
+      "path": "pstack/skills/create-verification-skill/SKILL.md",
+      "url": "https://github.com/cursor/plugins/blob/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack/skills/create-verification-skill/SKILL.md",
+      "sha256": "d353973547bf8ad8977eca645f4cd4feaed0d32f4b43d1448f906b0a76c4d694"
+    },
+    {
+      "path": "pstack/skills/maintain-verification-skill/SKILL.md",
+      "url": "https://github.com/cursor/plugins/blob/ab87fbc2134ca71833bfb23e44ac4cb398960053/pstack/skills/maintain-verification-skill/SKILL.md",
+      "sha256": "515c0eaa054b3f6be1b1fb06f2c2f173c80fddb58bbcac57576f89c479bc68e8"
+    }
+  ]
+}
