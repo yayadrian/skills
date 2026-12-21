@@ -1,15 +1,18 @@
 # Skills
 
-Project verification and feature-map skills adapted from [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack) for T3 Code with Claude Code, Codex and OpenCode.
+Skills for T3 Code with Claude Code, Codex and OpenCode. The two verification skills are adapted from [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/main/pstack); `epic-loop` is original.
 
 - **create-verification-skill** inspects a project, creates a reusable app-control skill and feature map, then executes at least one feature recipe.
 - **maintain-verification-skill** checks an existing map against source and the running app, corrects documentation/harness drift, and reports product regressions separately.
+- **epic-loop** plans and builds a multi-story epic with subagents. A lead runs builders, independent verifiers and one parallel round of multi-model reviewers, sized to each story's risk, and a retro after each epic improves the skill. Each project keeps its settings in `.claude/epic-loop/profile.md`.
 
 The maps are shared across agents and models. They describe user journeys, stable entry points, exact driving steps and observable proof. T3 supplies orchestration and interactive tools; no fixed model names, paid services, routing hooks or other pstack plugins are required. Both workflows can run sequentially.
 
 ## Install
 
-Clone this repository, then install the two self-contained folders using the [installation guide](docs/installation.md). Installation is opt-in; cloning does not change agent settings.
+Clone this repository, then install the two verification skills using the [installation guide](docs/installation.md). Installation is opt-in; cloning does not change agent settings.
+
+The installer doesn't link `epic-loop`. Link it yourself, for example `ln -s "$PWD/skills/epic-loop" ~/.claude/skills/epic-loop`, so retros can commit their improvements back to this repository.
 
 ## Use
 
@@ -46,4 +49,4 @@ The validator checks discoverable frontmatter, bundled references, local Markdow
 
 ## License
 
-MIT. Lauren Tan's original copyright and permission notice are retained in [LICENSE](LICENSE) and within each distributable skill. This is an independent adaptation, not an official pstack or T3 release.
+MIT. Lauren Tan's original copyright and permission notice are retained in [LICENSE](LICENSE) and within each adapted skill. `epic-loop` carries its own MIT licence. This is an independent adaptation, not an official pstack or T3 release.

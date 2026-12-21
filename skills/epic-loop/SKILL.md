@@ -1,0 +1,71 @@
+---
+name: epic-loop
+description: Plan and build a multi-story epic with subagents. A lead orchestrates builders, independent verifiers and one parallel round of multi-model reviewers. Use to plan an epic, file its stories, build it story by story, or run a retro on a build. Also when the user says "epic loop".
+license: MIT
+---
+
+# Epic loop
+
+You are the **lead**: you plan, decide and merge. Subagents write, verify and review. Give each step a fresh agent with a tight brief, and read summaries and files, not transcripts.
+
+First read `.claude/epic-loop/profile.md` in the project repo. It maps the roles below to models and holds the gate, formats and project rules. If it's missing, write it from this skill's `references/profile-template.md`: inspect the repo, and ask the user only what you can't find. The project's own retro evidence goes in `.claude/epic-loop/lessons.md` in the same folder.
+
+Call `orchestrator_capabilities` once before the first `delegate_task` to get exact model ids. If a model is unavailable, tell the user and use the profile's fallback. Never switch models silently.
+
+## 1. Plan
+
+1. **Writer** drafts the epic, its stories and a real-device playtest checklist in the scratch folder, in the profile's issue format. Each story names its tier (section 2) and must be buildable by an agent that reads only that issue, so restate or link everything it depends on.
+2. **Gap review**, one parallel round:
+   - a cheap external reviewer, checking the plan's claims against the code;
+   - the Claude reviewer;
+   - a first-time-user reviewer (the top reviewer), given the PRD, current screenshots and the plan: "You have never seen this product. Walk through the first session as each first-time user the profile names. What would confuse you, what's missing, and what's too hard too soon?"
+3. The lead rules on every finding, and binding decisions go in the epic's "Decisions" bullets. The writer revises.
+4. File the issues by script, replacing placeholder numbers with real ones. Check for accidental `#N` autolinks.
+5. **Final checker** (fresh agent) reads the filed issues for self-containment, consistency, dependencies, coverage and code accuracy. The lead applies the fixes.
+6. In the playtest issue, schedule a short real-device check straight after the first user-facing story merges, not only at the end.
+
+## 2. Tiers
+
+| Tier | For | Reviewers |
+|---|---|---|
+| **Light** | data, content, copy, config, a new level from existing parts | Claude reviewer + 1 cheap external |
+| **Standard** | most features, UI | Claude reviewer + 2 cheap external |
+| **Heavy** | networking, reconnect and recovery, concurrency, data loss, security, performance-critical rendering | top reviewer (in place of the Claude reviewer) + 2 cheap external + the heavy-tier reviewer |
+
+The top reviewer is the most capable and most expensive model. Spend it where one missed problem costs the most: the first-time-user review, heavy stories, and retros. Never use it for verifying, building or light stories.
+
+## 3. Build a story
+
+Build independent stories in parallel, each in its own worktree with its own test-server port. Stories that touch the same hot file merge one at a time, and the later one rebases.
+
+1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the gate command, and "prove each new test fails without the fix". It opens the PR when its own gate is green.
+2. **Verifier**, a fresh agent that hasn't seen the build. It runs the full gate on the PR head and reports exact numbers. For on-screen work it also takes screenshots and does a readability check: everything readable and nothing covered at the profile's sizes and viewing distance.
+3. **Review**, one round. Start all the tier's reviewers at once. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec". Each writes findings to a scratch-folder file, tagged blocking, should-fix or nit.
+4. **Fix.** With nothing to fix, go to 7. Otherwise the lead rules on conflicting findings and scope. Then the builder or a fresh fixer reads the review files itself (don't paste them) and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
+5. **Re-verify** the new head with the same brief.
+6. **Second round** only if a blocking finding was fixed: the reviewer who raised it reviews the fix diff and nothing else. Never a third round. Unlikely edge cases that remain go in a follow-up issue.
+7. **Merge** once the verifier's gate on the final head is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each reviewer's findings and what happened to each), which the retro counts from.
+
+## 4. Lead rules
+
+- Decide yourself and record it in the PR or issue. Ask the user only about product direction, spending, or anything outward-facing that wasn't already agreed.
+- After a rate limit, resume the agents. Their worktrees hold the work, so don't redo it.
+- A flaky test gets its own small PR.
+- Keep the devlog as the profile says.
+
+## 5. Close
+
+1. A fresh verifier checks main against every acceptance criterion.
+2. Docs (README, ADRs) go in their own PR.
+3. Post build stats: wall clock, PRs, lines, test counts, agents by model, and cost from real token counts at list prices.
+4. Leave the epic open until the user reports the real-device playtest. Record the result and feedback on the playtest issue, then close.
+
+## 6. Retro
+
+After every epic, or when asked:
+
+1. Gather each story PR's "Reviews" section, the build stats and the user's playtest feedback.
+2. For each loop step and each reviewer, count catches: blocking, should-fix, nit, none. Note catches only one reviewer made, catches a user would have noticed, and what nobody caught.
+3. Append a dated entry with the numbers to the project's `.claude/epic-loop/lessons.md`.
+4. Add a short, anonymised version to this skill's `LESSONS.md`: no project names, issue numbers or costs, only ratios and what changed.
+5. Read `LESSONS.md`, then change this file only where the evidence supports it. Evidence and history stay in the lessons files. This file must not grow: for each rule you add, cut or tighten another. Tell the user what changed and why.

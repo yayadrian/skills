@@ -9,11 +9,16 @@ from urllib.parse import unquote, urlsplit
 import yaml
 
 
+ADAPTED = ("create-verification-skill", "maintain-verification-skill")
+
+
 def validate(root: Path) -> list[str]:
     errors = []
     skills = sorted((root / "skills").glob("*/SKILL.md"))
     if not skills:
         return ["No skills found"]
+    # Skills adapted from pstack share references and carry the upstream licence; original skills carry their own.
+    adapted = [entry for entry in skills if entry.parent.name in ADAPTED]
     for entry in skills:
         text = entry.read_text()
         try:
@@ -32,8 +37,11 @@ def validate(root: Path) -> list[str]:
                 raise ValueError("Description must contain 1–1024 characters")
             if metadata.get("license") != "MIT":
                 raise ValueError("Expected MIT license declaration")
-            if (entry.parent / "LICENSE").read_bytes() != (root / "LICENSE").read_bytes():
+            license_text = (entry.parent / "LICENSE").read_bytes()
+            if entry.parent.name in ADAPTED and license_text != (root / "LICENSE").read_bytes():
                 raise ValueError("Bundled license differs from repository license")
+            if not license_text.startswith(b"MIT License"):
+                raise ValueError("Bundled license is not MIT")
         except (ValueError, IndexError, OSError, yaml.YAMLError) as error:
             errors.append(f"{entry.relative_to(root)}: {error}")
 
@@ -54,7 +62,7 @@ def validate(root: Path) -> list[str]:
                 errors.append(f"{doc.relative_to(root)}: link escapes distributed skill: {link}")
 
     for name in ("hosts.md", "feature-map.md", "provenance.md"):
-        copies = [entry.parent / "references" / name for entry in skills]
+        copies = [entry.parent / "references" / name for entry in adapted]
         if not all(path.is_file() for path in copies):
             errors.append(f"Missing bundled reference: {name}")
         elif len({path.read_bytes() for path in copies}) != 1:
@@ -69,7 +77,7 @@ def main() -> None:
         print(error, file=sys.stderr)
     if errors:
         raise SystemExit(1)
-    print("Validated both skills: frontmatter, licenses, self-contained references and local links")
+    print("Validated all skills: frontmatter, licenses, self-contained references and local links")
 
 
 if __name__ == "__main__":
