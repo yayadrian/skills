@@ -7,7 +7,7 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 - Hosted CI usable? If not, where the local result is recorded:
 - Test-server port and test output dir for parallel worktrees:
 - Max stories in flight (default 3) and max full gates at once (default 1), per machine:
-- Gate lock: does the full gate wrap its heavy step (e2e) in a machine-wide lock, such as `flock /tmp/<repo>-gate.lock`? If not, propose one, so gates queue even when an agent ignores the cap. Typecheck, unit tests and single spec files stay outside it:
+- Gate lock: does the full gate wrap its heavy step (e2e) in a machine-wide lock, such as `flock /tmp/<repo>-gate.lock`? If not, add one, so gates queue even when several start at once or an agent ignores the cap. Typecheck, unit tests and single spec files stay outside it:
 - How to see full gates already running on the machine (lock holder or process list command):
 - Time limit for background gate runs, counting queue wait (for example 90 min):
 - Readability-check sizes, viewing distance and scenes (on-screen work):

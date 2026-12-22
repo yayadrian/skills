@@ -32,11 +32,11 @@ Call `orchestrator_capabilities` once before the first `delegate_task` to get ex
 | **Standard** | most features, UI | Claude reviewer + 2 cheap external |
 | **Heavy** | networking, reconnect and recovery, concurrency, data loss, security, performance-critical rendering | top reviewer (in place of the Claude reviewer) + 2 cheap external + the heavy-tier reviewer |
 
-The top reviewer is the most capable, most expensive model. Spend it where a missed problem costs most: the first-time-user review, heavy stories, and retros. Never use it for verifying, building or light stories.
+The top reviewer is the most capable, most expensive model. Spend it where a missed problem costs most: the first-time-user review, heavy stories, and retros. Never use it for verifying or building.
 
 ## 3. Build a story
 
-Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Before starting a story, count stories in flight and full gates on the machine, other sessions' too. At the profile's caps (default 3 stories, 1 gate), wait until one merges or stalls. Stories sharing a hot file merge in turn; the later one rebases. Every brief: stop only processes you started, by PID.
+Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Keep stories in flight within the profile's cap (default 3): start the next when one merges or stalls. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing. Stories sharing a hot file merge in turn; the later one rebases. Every brief: stop only processes you started, by PID.
 
 1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the gate command, and "prove each new test fails without the fix". It opens the PR once its gate is green.
 2. **Verifier**, a fresh agent. It runs the full gate on the PR head and reports exact numbers. For on-screen work it takes screenshots and does a readability check: everything readable and nothing covered at the profile's sizes and distance.
