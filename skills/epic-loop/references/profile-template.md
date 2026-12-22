@@ -5,7 +5,10 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 ## Gate
 - Full gate command:
 - Hosted CI usable? If not, where the local result is recorded:
-- Test-server port setting for parallel worktrees:
+- Test-server port and test output dir for parallel worktrees:
+- Caps on this box: parallel builders (default 3) and full gates at once (default 1). Start the next story when one merges or stalls.
+- Gate lock: wrap the heavy step (e2e, build) in a machine-wide lock, such as `flock /tmp/<repo>-gate.lock`, so gates queue even when an agent ignores the cap. Typecheck, unit tests and single spec files skip it.
+- Time limit for background gate runs, which includes the queue wait:
 - Readability-check sizes, viewing distance and scenes (on-screen work):
 
 ## Issues and PRs
