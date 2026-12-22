@@ -39,18 +39,17 @@ The top reviewer is the most capable, most expensive model. Spend it where a mis
 Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Keep stories in flight within the profile's cap (default 3): start the next when one merges or stalls. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing. Stories sharing a hot file merge in turn; the later one rebases. Every brief: stop only processes you started, by PID.
 
 1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the gate command, and "prove each new test fails without the fix". It opens the PR once its gate is green.
-2. **Verifier**, a fresh agent. It runs the full gate on the PR head and reports exact numbers. For on-screen work it takes screenshots and does a readability check: everything readable and nothing covered at the profile's sizes and distance.
+2. **Verifier**, a fresh agent. It runs the full gate on the PR head, repeats the test step to expose flaky tests, and reports exact numbers. Then it uses the change as its first user would and reports what misled it. For on-screen work it takes screenshots and does a readability check: everything readable and nothing covered at the profile's sizes and distance.
 3. **Review**, one round. Start the tier's reviewers at once. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec". Each writes findings to a scratch-folder file, tagged blocking, should-fix or nit.
 4. **Fix.** With nothing to fix, go to 7. The lead rules on conflicting findings and scope, then the builder or a fresh fixer reads the review files itself and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
 5. **Re-verify** the new head with the same brief.
-6. **Second round** only if a blocking finding was fixed: the reviewer who raised it reviews the fix diff and nothing else. Never a third round. Remaining unlikely edge cases go in a follow-up issue.
+6. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one reviewer who raised them reviews the fix diff and nothing else. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
 7. **Merge** once the verifier's gate on the final head is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each reviewer's findings and what happened to each).
 
 ## 4. Lead rules
 
 - Decide yourself and record it in the PR or issue. Ask the user only about product direction, spending, or anything outward-facing that wasn't agreed.
 - After a rate limit, resume the agents: their worktrees hold the work.
-- A flaky test gets its own small PR.
 - Keep the devlog as the profile says.
 
 ## 5. Close
