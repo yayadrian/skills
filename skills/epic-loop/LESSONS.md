@@ -63,6 +63,7 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - **Gates ran on code about to change.** Verifiers ran the full gate alongside the reviews, then again after the fixes.
 - **The queue ignored priority.** The story blocking two others waited about 2.5 hours behind a small test-only fix.
 - **An unreliable machine hid a real bug.** A text overflow was blamed on that machine's fonts until the final gate elsewhere reproduced it.
+- **A provider-wide rate limit stopped the fallback too,** because it was another model from the same provider. That cost nearly two hours.
 - **Early sofa checks earned their place.** They found on-screen blockers that every reviewer had missed.
 
 **Rules changed:**
@@ -70,3 +71,5 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - The verifier's first-user and readability checks run alongside the reviews, without the full gate.
 - A flake that hits a second PR gets fixed next, and listed flakes have a rerun rule.
 - The lead orders the gate queue by what unblocks the most work.
+- PRs that change only spec files gate on repeat runs of those specs. The profile names a fallback on another provider.
+- A strong-model review of this change closed two loopholes: a flake must be listed before the gate runs, and PRs rebase, gate and merge one at a time. It also moved the retro steps to `references/retro.md`, so the skill shrank.
