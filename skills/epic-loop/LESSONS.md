@@ -24,3 +24,12 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - A first-time-user review at planning, and a mid-epic real-device check.
 - The most capable model is the top reviewer, but it's the most expensive, so it's used only for first-time-user reviews, heavy stories and retros. Opus is the Claude reviewer on light and standard stories.
 - A strong-model review of the skill itself cut it by 20% and added the rule that it must not grow.
+
+## 2026-12 · Same project, machine load during parallel builds
+
+**What happened:** five stories built in parallel, and each ran the full gate (typecheck, unit tests, build, about 500 e2e tests in 3 browsers) at once on one 12-core machine. Swap filled, and one gate ran over an hour before it was killed. One session's cleanup killed processes by pattern and took out other runs' test servers. Running gates one after another finished sooner.
+
+**Rules changed:**
+- Caps on stories in flight and full gates on the machine (default 3 and 1), counted before starting a story.
+- The profile's gate takes a machine-wide lock, so gates queue even when an agent ignores the cap.
+- Agents stop only processes they started, by PID.
