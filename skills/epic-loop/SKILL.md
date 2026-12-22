@@ -38,17 +38,20 @@ The top reviewer is the most capable, most expensive model. Spend it where a mis
 
 Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Keep stories in flight within the profile's cap (default 3): start the next when one merges or stalls. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing. Stories sharing a hot file merge in turn; the later one rebases. Every brief: stop only processes you started, by PID.
 
-1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the gate command, and "prove each new test fails without the fix". It opens the PR once its gate is green.
-2. **Verifier**, a fresh agent. It runs the full gate on the PR head, repeats the test step to expose flaky tests, and reports exact numbers. Then it uses the change as its first user would and reports what misled it. For on-screen work it takes screenshots and does a readability check: everything readable and nothing covered at the profile's sizes and distance.
-3. **Review**, one round. Start the tier's reviewers at once. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec". Each writes findings to a scratch-folder file, tagged blocking, should-fix or nit.
-4. **Fix.** With nothing to fix, go to 7. The lead rules on conflicting findings and scope, then the builder or a fresh fixer reads the review files itself and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
-5. **Re-verify** the new head with the same brief.
-6. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one reviewer who raised them reviews the fix diff and nothing else. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
-7. **Merge** once the verifier's gate on the final head is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each reviewer's findings and what happened to each).
+1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the quick gate command, and "prove each new test fails without the fix". It opens the PR once the profile's quick gate is green, not the full gate.
+2. **Review and early check**, one round, all started at once. Findings go to scratch-folder files, tagged blocking, should-fix or nit.
+   - The tier's **reviewers**. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec".
+   - A fresh **verifier** uses the change as its first user would and reports what misled it. It repeats only the new and changed tests, to expose flakes. For on-screen work it takes screenshots and checks everything is readable and nothing covered at the profile's sizes and distance.
+3. **Fix.** The lead rules on conflicting findings and scope, then the builder or a fresh fixer reads the files itself and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
+4. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one reviewer who raised them reviews the fix diff and nothing else. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
+5. **Final gate**, once the code has settled and is rebased. A fresh verifier runs the full gate on that head, rechecks what the fixes touched, and reports exact numbers. If the head changes after this, gate it again.
+6. **Merge** once the final gate is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each reviewer's findings and what happened to each).
 
 ## 4. Lead rules
 
 - Decide yourself and record it in the PR or issue. Ask the user only about product direction, spending, or anything outward-facing that wasn't agreed.
+- Gate the PR that unblocks the most work first. A test-only PR repeats the affected specs instead of the full gate.
+- A flake that hits a second PR gets fixed next. Until then, list it in the profile with its issue. A gate whose only failures are listed flakes is green if each passes 10 reruns alone. Any other failure blocks.
 - After a rate limit, resume the agents: their worktrees hold the work.
 - Keep the devlog as the profile says.
 

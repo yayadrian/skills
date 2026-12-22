@@ -54,3 +54,19 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - The verifier repeats the test step and uses the change as its first user would.
 - Leftovers go to the next story that touches the code, and only otherwise to a follow-up issue.
 - Cut: "A flaky test gets its own small PR." Never used; the one flaky test was better fixed in its own PR.
+
+## 2026-12 · Browser game, second epic, mid-build look at speed
+
+**What happened:** the full gate had grown from 3 minutes to between 29 and 54, one test at a time, and had become the bottleneck. On the critical-path story, coding took about 30 minutes, the reviews 10 and the first fix push 7. Gates and queueing took over 9 hours.
+
+- **No gate was fully green.** 17 full gates finished on one machine in under a day (about 13 hours of test time). One known flake caused about half the failures, and builders reran the whole gate because of it.
+- **Gates ran on code about to change.** Verifiers ran the full gate alongside the reviews, then again after the fixes.
+- **The queue ignored priority.** The story blocking two others waited about 2.5 hours behind a small test-only fix.
+- **An unreliable machine hid a real bug.** A text overflow was blamed on that machine's fonts until the final gate elsewhere reproduced it.
+- **Early sofa checks earned their place.** They found on-screen blockers that every reviewer had missed.
+
+**Rules changed:**
+- One full gate per PR, on the settled head. Builders and fixers use a quick gate.
+- The verifier's first-user and readability checks run alongside the reviews, without the full gate.
+- A flake that hits a second PR gets fixed next, and listed flakes have a rerun rule.
+- The lead orders the gate queue by what unblocks the most work.
