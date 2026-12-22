@@ -4,7 +4,7 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 
 ## Gate
 - Full gate command:
-- Quick gate command, for builders and fixers (typecheck, unit tests, the touched specs in every browser, the rest in one):
+- Quick gate command, for builders and fixers. The full gate if it runs in a few minutes; otherwise typecheck, unit tests and the touched specs in every browser:
 - Machine for final gates (its fonts, browsers and GPU must give results you trust):
 - Known flakes, each with its issue:
 - Hosted CI usable? If not, where the local result is recorded:
