@@ -4,6 +4,9 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 
 ## Gate
 - Full gate command:
+- Quick gate command, for builders and fixers (typecheck, unit tests, the touched specs in every browser, the rest in one):
+- Machine for final gates (its fonts, browsers and GPU must give results you trust):
+- Known flakes, each with its issue:
 - Hosted CI usable? If not, where the local result is recorded:
 - Test-server port and test output dir for parallel worktrees:
 - Max stories in flight (default 3) and max full gates at once (default 1), per machine:
@@ -24,7 +27,7 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 - Claude reviewer, and top reviewer (most capable, used sparingly):
 - Cheap external reviewers (`delegate_task` provider and model), and which one the light tier uses:
 - Heavy-tier reviewer:
-- Fallback when a model is out of quota:
+- Fallback when a model is out of quota, and one from another provider for when the whole provider is:
 
 ## Project rules
 - Architecture rules reviewers enforce:
