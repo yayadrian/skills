@@ -33,3 +33,24 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - Caps on stories in flight and full gates on the machine (default 3 and 1), counted before starting a story.
 - The profile's gate takes a machine-wide lock, so gates queue even when an agent ignores the cap.
 - Agents stop only processes they started, by PID.
+
+## 2026-12 · Self-hosted to-do server with an MCP endpoint, 14-story epic (no UI yet)
+
+**Loop as run:** builder → verifier → one parallel review round sized by tier → fix → re-verify → second round only after a blocking fix. 44 first-round reviews, 6 second-round reviews, 26 verifier runs, 18 fix passes for 14 stories.
+
+**What each step caught:**
+- **The Claude reviewer: highest accept rate (92%) and the most unique catches, but it never tagged anything blocking.** The cheap externals raised every upheld blocking finding on its stories.
+- **Two cheap externals: about three quarters of their findings accepted.** They overlapped little. Most of their rejected findings were deviations from the issue's exact text that the builder had already declared.
+- **Heavy tier:** the top reviewer and the heavy-tier reviewer each found data-loss paths the other missed. The heavy-tier reviewer read source only, tagged two thirds of its findings blocking, and had nearly half of those rejected.
+- **Second rounds: half found a blocking problem in the fix.** One was caused by the lead's own ruling. Both third fix passes that followed were clean, so the two-round limit held.
+- **Verifier: every gate rerun was green, so the rerun caught nothing,** and a single run passed a test that failed half the time. Its value was using the result as a first user would: it found results far too large for an Agent's client and error messages an Agent could not act on. That drove the most useful fix pass of the build.
+- **Unreviewed fix passes leaked.** The largest fix pass fixed only should-fix findings, so it had no second round. It produced a security finding and six message defects, found later by an outside bot and the next story's verifier.
+- **Stacking:** every story built on an open parent needed a rebase onto the squashed parent, and one needed a second fix pass only to catch up with a contract the parent changed.
+- **Leftovers:** small findings handed to the next story touching the code were all closed there. About a third as many went to a follow-up issue.
+- **Nobody caught:** three wrong rules in the issues themselves, past three planning reviews and a final check. Builders found them and deviated. The playtest is still open.
+
+**Rules changed:**
+- The second round also covers a fix pass that went beyond the findings, whatever their tags.
+- The verifier repeats the test step and uses the change as its first user would.
+- Leftovers go to the next story that touches the code, and only otherwise to a follow-up issue.
+- Cut: "A flaky test gets its own small PR." Never used; the one flaky test was better fixed in its own PR.
