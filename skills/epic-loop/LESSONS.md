@@ -73,3 +73,21 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - The lead orders the gate queue by what unblocks the most work.
 - PRs that change only spec files gate on repeat runs of those specs. The profile names a fallback on another provider.
 - A strong-model review of this change closed two loopholes: a flake must be listed before the gate runs, and PRs rebase, gate and merge one at a time. It also moved the retro steps to `references/retro.md`, so the skill shrank.
+
+## 2026-12 · Private voting feature in a self-hosted media app, 7-story epic
+
+**Loop as run:** each story in its own thread with one builder and one Claude reviewer, then the full gate and a merge. No tiers, external reviewers or verifier per story. A closing verifier and three catch-up reviews ran at the end, followed by one fix PR.
+
+**What each step caught:**
+- **One reviewer per story caught both blocking bugs,** on the touch-gesture story. The late reviews and the closing check found nothing blocking.
+- **The closing verifier found the only defect a user would see that was still there:** a button unreadable after a tap. All three reviewers who read that page's code passed it, and the e2e used the keyboard.
+- **Random-sequence tests beat reading.** The top reviewer wrote throwaway tests that ran hundreds of random interleavings. They found a lost answer that two earlier reviews had missed, and gave real evidence that nothing private leaked. The same method then checked the fix.
+- **The cheap externals each found something the others missed,** and one matched the Claude reviewer on the fix PR's only should-fix.
+- **The mid-epic real-device check was skipped,** because the later stories were already queued to start by themselves.
+- **The heavy story lost its heavy-tier reviewer to a quota,** and nobody used the fallback.
+- **Nobody caught:** not known yet. The playtest is still open.
+
+**Rules changed:**
+- Reviewers of queues, races or privacy write a random-sequence test.
+- The verifier's screenshots include the state after a tap.
+- Trimmed other wording to make room, so the skill didn't grow.

@@ -39,13 +39,13 @@ The top reviewer is the most capable and most expensive model: use it only for t
 Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Keep stories in flight within the profile's cap: start the next when one merges or stalls. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing. Builders and fixers run the profile's quick gate, never the full gate. Every brief: stop only processes you started, by PID.
 
 1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the quick gate command, and "prove each new test fails without the fix". It opens the PR once that gate is green.
-2. **Review and early check**, one round, all started at once. Findings go to scratch-folder files, tagged blocking, should-fix or nit.
-   - The tier's **reviewers**. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec".
-   - A fresh **verifier** uses the change as its first user would and reports what misled it. It runs the new and changed tests 5 times, to expose flakes. For on-screen work it takes screenshots and checks everything is readable and nothing covered at the profile's sizes and distance.
+2. **Review and early check**, one parallel round. Findings go to scratch files, tagged blocking, should-fix or nit.
+   - The tier's **reviewers**. Brief: the issue, the diff or sha, and "check claims against the code; don't restate the spec". For queues, races or privacy, add "prove it with a random-sequence test".
+   - A fresh **verifier** uses the change as its first user would and reports what misled it. It runs new and changed tests 5 times. On-screen work: it checks screenshots, also after a tap, for anything unreadable or covered at the profile's sizes.
 3. **Fix.** The lead rules on conflicting findings and scope, then the builder or a fresh fixer reads the findings itself and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
-4. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one reviewer who raised them reviews only the fix diff. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
+4. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one who raised them reviews only the fix diff. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
 5. **Final gate**, one PR at a time, once the code has settled. Rebase onto main, then a fresh verifier runs the full gate on that head, rechecks what the fixes touched, and reports exact numbers. A red gate goes back to 3. If the head or main's code moves before the merge, gate again.
-6. **Merge** once the final gate is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each reviewer's findings and what happened to each).
+6. **Merge** once the final gate is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each finding, who raised it, and its outcome).
 
 ## 4. Lead rules
 
@@ -60,7 +60,7 @@ Build independent stories in parallel, each in its own worktree with its own tes
 1. A fresh verifier checks main against every acceptance criterion.
 2. Docs (README, ADRs) get their own PR.
 3. Post build stats: wall clock, PRs, lines, test counts, agents by model, and cost from real token counts at list prices.
-4. Leave the epic open until the user reports the real-device playtest. Record the result and feedback on the playtest issue, then close.
+4. Leave the epic open until the user reports the real-device playtest. Record the result on the playtest issue, then close.
 
 ## 6. Retro
 
