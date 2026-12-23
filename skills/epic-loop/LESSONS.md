@@ -91,3 +91,25 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - Reviewers of queues, races or privacy write a random-sequence test.
 - The verifier's screenshots include the state after a tap.
 - Trimmed other wording to make room, so the skill didn't grow.
+
+## 2026-12 · Browser game, third epic: a second renderer behind a switch, 9 stories
+
+**Loop as run:** builder → one parallel review round sized by tier, with an early sofa check → fix → second round on the fixes → one full gate on a separate machine → merge. Unattended.
+
+**What each step caught:**
+- **The verifier's look at the screen: the best step again.** It alone found the wrong identity shown in a crowd, stations nobody could tell apart, and a new panel hiding the thing it labelled. Every code reviewer had passed them.
+- **Second rounds: three of the heaviest stories had a real fault in the fixes.** The hardest one needed a third; the two-round limit is unchanged.
+- **Cheap externals: both raised blocking findings nobody else did.** One was a check that passed with seven eighths of its target hidden.
+- **Trial merges of sibling branches** found more clashes than any single review, because the stories shared constants.
+- **The gate machine mostly failed on tests, not the product:** races that a slower machine hid, and font and pixel assumptions. Once the changed tests ran there before the gate, that gate was the first clean one.
+- **Nobody caught early:** every crowd test placed people and none walked them in, so a fault in the commonest case survived four reviewers.
+
+**What cost the most:** three stories fighting over the same screen space. Each fix moved the problem until the order of priority was written down.
+
+**Cost:** builders and fixers took about two thirds of it. Cache reads were over a third.
+
+**Rules changed:**
+- Decisions rank what gives way when stories compete for the same space or constants.
+- Reviewers trial-merge each open sibling branch in a scratch worktree and check shared constants.
+- The verifier repeats new tests on the machine that will gate them, and checks the screen as people arrive and leave, not only posed.
+- Trimmed wording elsewhere, so the skill didn't grow.
