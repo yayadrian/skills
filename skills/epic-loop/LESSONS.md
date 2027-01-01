@@ -113,3 +113,33 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - Reviewers trial-merge each open sibling branch in a scratch worktree and check shared constants.
 - The verifier repeats new tests on the machine that will gate them, and checks the screen as people arrive and leave, not only posed.
 - Trimmed wording elsewhere, so the skill didn't grow.
+
+## 2027-01 · Browser game, rebuild epic, mid-build look (not finished)
+
+**Loop as run:** builder → one parallel review round sized by tier → the lead's rulings in one file per PR → a fresh fixer → second round where needed → one full gate → merge.
+
+**What worked, and stays:**
+- **Mixed reviewers in one parallel round.** On one heavy story, four models' findings were nearly all accepted, with only one clear duplicate.
+- **Second rounds** found real faults in the fixes again.
+- **Ruling on findings before fixes start** made the fixer's job clear.
+- **Groups of finished PRs shared one full gate,** twice, the larger group being seven content PRs. The skill still said one PR at a time.
+
+**What went wrong:**
+- **The lead wrote its own briefs, and they broke the gate rule.** They told builders and fixers to run the full gate, so one set of fixes spent most of its time queueing. Once corrected, the briefs and the profile still named different agents for the full gate.
+- **Sibling stories repeated faults.** Twice, two similar stories shipped the same kind of fault to review. In one case the general rule was written only after the second.
+- **The wrong model ran.** Every agent started through a built-in tool's short alias ran an older version than the profile named. No delegation set an effort, and one provider's default was its lowest.
+- **The full gate grew to between four and six times its length in days,** and one run hit its time limit with nothing failing. An earlier project had the same problem.
+- **The first speed reading on a real phone came after most of the PRs so far had merged,** and a power-saving mode probably skewed it.
+- **A change users could see got only code reviews,** because of its tier.
+- **An earlier epic finished building, but no retro was found.** Its playtest is still open; that this caused the miss is a guess.
+
+**Rules changed:**
+- Standard briefs in `references/briefs.md`, which also settle who runs which gate.
+- Several settled PRs may share one full gate, if what merges matches the tested tree. A red group is split.
+- A fault similar stories could share goes into the builder brief, and to builders at work, at once.
+- The profile gives each role an exact model, launch method and effort, and the lead checks which model ran.
+- If speed is a risk, an early story builds a one-tap on-device test that records the device's settings.
+- The retro runs when building ends, and the playtest result is added later.
+- The full gate has a time budget, and going over it triggers a speed-up story.
+- Every change a user can see is used by a fresh agent before it merges, whatever its tier.
+- Brief wording moved from `SKILL.md` to the briefs, so the skill didn't grow.

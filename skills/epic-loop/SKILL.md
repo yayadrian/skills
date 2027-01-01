@@ -10,7 +10,7 @@ You are the **lead**: you plan, decide and merge. Subagents write, verify and re
 
 First read `.claude/epic-loop/profile.md` in the project repo. If it or its quick gate is missing, write it from this skill's `references/profile-template.md`: inspect the repo, and ask the user only what you can't find.
 
-Call `orchestrator_capabilities` once before the first `delegate_task` to get exact model ids. If one is unavailable, use the profile's fallback and tell the user.
+Call `orchestrator_capabilities` once before the first `delegate_task`. Launch each agent with the profile's exact model id and effort, and check which model actually ran. If a model is unavailable, use the profile's fallback and tell the user.
 
 ## 1. Plan
 
@@ -18,11 +18,11 @@ Call `orchestrator_capabilities` once before the first `delegate_task` to get ex
 2. **Gap review**, one parallel round:
    - a cheap external reviewer, checking the plan's claims against the code;
    - the Claude reviewer;
-   - a first-time-user reviewer (the top reviewer), given the PRD, current screenshots and the plan: "You have never seen this product. Walk through the first session as each first-time user the profile names. What would confuse you, what's missing, and what's too hard too soon?"
+   - a first-time-user reviewer (the top reviewer), given the PRD, current screenshots, the plan and its brief in `references/briefs.md`.
 3. The lead rules on every finding. Binding decisions go in the epic's "Decisions" bullets; where stories compete for space or constants, rank what gives way. The writer revises.
 4. File the issues by script, replacing placeholder numbers. Check for accidental `#N` autolinks.
 5. **Final checker** reads the filed issues for self-containment, consistency, dependencies, coverage and code accuracy. The lead applies the fixes.
-6. In the playtest issue, schedule a real-device check straight after the first user-facing story merges.
+6. In the playtest issue, schedule a real-device check straight after the first user-facing story merges. If speed is a risk, an early story builds a one-tap on-device speed test that records the device's settings with the result.
 
 ## 2. Tiers
 
@@ -36,21 +36,26 @@ Use the top reviewer only for the first-time-user review, heavy stories and retr
 
 ## 3. Build a story
 
-Build independent stories in parallel, each in its own worktree with its own test-server port and output dir. Keep stories in flight within the profile's cap: start the next when one merges or stalls. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing. Builders and fixers run the profile's quick gate, never the full gate. Every brief: stop only processes you started, by PID.
+First copy `references/briefs.md` to the scratch folder, fill it in from the profile, and brief every agent below from that copy.
 
-1. **Builder**, test-first. Brief: the issue, the files to read, the tier, the quick gate command, and "prove each new test fails without the fix". It opens the PR once that gate is green.
-2. **Review and early check**, one parallel round. Findings go to scratch files, tagged blocking, should-fix or nit.
-   - The tier's **reviewers**. Brief: the issue, the diff or sha, "check claims against the code; don't restate the spec", and "trial-merge each open sibling branch in a scratch worktree; check shared constants". For queues, races or privacy, add "prove it with a random-sequence test".
-   - A fresh **verifier** uses the change as its first user would and reports what misled it. It runs new and changed tests 5 times on the machine that will gate them. On-screen work: it checks screenshots, posed and live (people arriving and leaving, after a tap), for anything unreadable or covered at the profile's sizes and distance.
-3. **Fix.** The lead rules on conflicting findings and scope, then the builder or a fresh fixer reads the findings itself and fixes blocking and should-fix findings, plus cheap nits. Each fix to a real bug gets a test proven to fail on the old code.
+Build independent stories in parallel, each with its own worktree, test-server port and output dir. Keep stories in flight within the profile's cap: start the next when one merges or stalls. Builders and fixers run the quick gate; only the final verifier runs the full gate. Full gates, other sessions' too, queue on the profile's machine-wide gate lock; add one if missing.
+
+1. **Builder**, test-first. It opens the PR once the quick gate is green.
+2. **Review and early check**, one parallel round. Findings go to scratch files.
+   - The tier's **reviewers**.
+   - A fresh **verifier**, whatever the tier, uses the change as its first user would, checks screenshots and repeats new tests. No user-visible change merges without this.
+3. **Fix.** The lead rules on conflicting findings and scope, then the builder or a fresh fixer fixes blocking and should-fix findings, plus cheap nits.
 4. **Second round** only if a blocking finding was fixed, or the fix went beyond the findings: one who raised them reviews only the fix diff. Never a third round. What remains goes to the next story that touches the code, else a follow-up issue.
-5. **Final gate**, one PR at a time, once the code has settled. Rebase onto main, then a fresh verifier runs the full gate on that head, rechecks what the fixes touched, and reports exact numbers. A red gate goes back to 3. If the head or main's code moves before the merge, gate again.
-6. **Merge** once the final gate is green and recorded in the PR. PR body: what changed, verification numbers, and "Reviews" (each finding, who raised it, and its outcome).
+5. **Final gate**, once the code has settled. Rebase onto main, then a fresh verifier runs the full gate on that head and rechecks the fixes. A red gate goes back to 3. If the head or main's code moves before the merge, gate again.
+   Several settled PRs may share one gate, run on main with all of them merged in. If it goes red, split the group and gate the parts.
+6. **Merge** one gated PR or group at a time, once the gate is green and recorded in each PR with the tested tree's hash. Merge a group back to back in the tested order. If main's tree then differs from that hash, gate main before merging more. PR body: what changed, verification numbers, and "Reviews" (each finding, its source and outcome).
 
 ## 4. Lead rules
 
 - Decide yourself and record it in the PR or issue. Ask the user only about product direction, spending, or anything outward-facing that wasn't agreed.
 - Gate the PR that unblocks the most work first. A PR that changes only spec files, not shared helpers or config, gates on 10 runs of those specs instead.
+- When similar stories could share a fault, add the general rule to the builder brief at once and send it to builders already on them.
+- If the full gate exceeds the profile's time budget, build a speed-up story next.
 - List a flake in the profile with its issue, and fix it next once it hits a second PR. A gate is green if its only failures were listed before it ran and each passes 10 reruns alone on that head. Any other failure blocks.
 - After a rate limit, resume the agents: their worktrees hold the work.
 - Keep the devlog as the profile says.
@@ -60,8 +65,9 @@ Build independent stories in parallel, each in its own worktree with its own tes
 1. A fresh verifier checks main against every acceptance criterion.
 2. Docs (README, ADRs) get their own PR.
 3. Post build stats: wall clock, PRs, lines, tests, agents by model, and cost from real token counts at list prices.
-4. Leave the epic open until the user reports the real-device playtest. Record the result on the playtest issue, then close.
+4. Run the retro now; don't wait for the playtest.
+5. Leave the epic open until the user reports the real-device playtest. Record the result on its issue and in the lessons, then close.
 
 ## 6. Retro
 
-After every epic, or when asked, follow `references/retro.md`.
+Follow `references/retro.md`.
