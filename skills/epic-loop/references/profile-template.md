@@ -3,9 +3,9 @@
 Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in. Who runs which gate is set by the skill, not here.
 
 ## Gate
-- Full gate command, for the final-gate verifier only:
+- Full gate command:
 - Full gate time budget, without queueing (for example 10 min). Going over it triggers a speed-up story, so set any limit that stops the run well above it:
-- Quick gate command, for builders and fixers: typecheck, unit tests and the touched specs in every browser. If the full gate takes only a few minutes, one command may serve as both:
+- Quick gate command: typecheck, unit tests and the touched specs in every browser. If the full gate takes only a few minutes, one command may serve as both:
 - Machine for final gates (its fonts, browsers and GPU must give results you trust):
 - Known flakes, each with its issue:
 - Hosted CI usable? If not, where the local result is recorded:

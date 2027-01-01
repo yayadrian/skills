@@ -128,7 +128,7 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - **The lead wrote its own briefs, and they broke the gate rule.** They told builders and fixers to run the full gate, so one set of fixes spent most of its time queueing. Once corrected, the briefs and the profile still named different agents for the full gate.
 - **Sibling stories repeated faults.** Twice, two similar stories shipped the same kind of fault to review. In one case the general rule was written only after the second.
 - **The wrong model ran.** Every agent started through a built-in tool's short alias ran an older version than the profile named. No delegation set an effort, and one provider's default was its lowest.
-- **The full gate grew to between four and six times its length in days,** and one run hit its time limit with nothing failing. An earlier project had the same problem.
+- **The full gate grew to between four and six times its length in days,** and one run hit its time limit with nothing failing. An earlier epic had the same problem.
 - **The first speed reading on a real phone came after most of the PRs so far had merged,** and a power-saving mode probably skewed it.
 - **A change users could see got only code reviews,** because of its tier.
 - **An earlier epic finished building, but no retro was found.** Its playtest is still open; that this caused the miss is a guess.
@@ -142,4 +142,5 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - The retro runs when building ends, and the playtest result is added later.
 - The full gate has a time budget, and going over it triggers a speed-up story.
 - Every change a user can see is used by a fresh agent before it merges, whatever its tier.
+- A clean review of this change found that stacked PRs can't share a gate, that only merging, not gating, was still one at a time, and that older profiles would never gain the new lines. All three were fixed.
 - Brief wording moved from `SKILL.md` to the briefs, so the skill didn't grow.
