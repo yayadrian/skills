@@ -1,10 +1,11 @@
 # Epic loop profile: <repo-name>
 
-Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
+Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in. Who runs which gate is set by the skill, not here.
 
 ## Gate
 - Full gate command:
-- Quick gate command, for builders and fixers. The full gate if it runs in a few minutes; otherwise typecheck, unit tests and the touched specs in every browser:
+- Full gate time budget, without queueing (for example 10 min). Going over it triggers a speed-up story, so set any limit that stops the run well above it:
+- Quick gate command: typecheck, unit tests and the touched specs in every browser. If the full gate takes only a few minutes, one command may serve as both:
 - Machine for final gates (its fonts, browsers and GPU must give results you trust):
 - Known flakes, each with its issue:
 - Hosted CI usable? If not, where the local result is recorded:
@@ -22,10 +23,14 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 - May the lead merge?
 
 ## Models
-- Writer and builder:
+For each role give the exact model id, how to launch it (tool, provider and options; a built-in tool's short alias may start an older version) and the effort (a provider's default may be its lowest).
+- How to check which model actually ran:
+- Writer:
+- Builder, split by risk if useful (for example one for shared or timing code, one for content):
+- Fixer:
 - Verifier:
 - Claude reviewer, and top reviewer (most capable, used sparingly):
-- Cheap external reviewers (`delegate_task` provider and model), and which one the light tier uses:
+- Cheap external reviewers and which one the light tier uses:
 - Heavy-tier reviewer:
 - Fallback when a model is out of quota, and one from another provider for when the whole provider is:
 
@@ -34,4 +39,5 @@ Copy to `.claude/epic-loop/profile.md` in the project repo and fill it in.
 - Hot files:
 - Devlog (format, when to post):
 - Playtest setup and first-time users:
+- If speed is a risk: target device, target speed, and the settings to record with each on-device result (such as power-saving mode):
 - Copy style:
