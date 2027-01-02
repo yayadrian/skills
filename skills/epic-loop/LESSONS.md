@@ -144,3 +144,27 @@ One short, anonymised entry per epic, newest last: what each step caught and whi
 - Every change a user can see is used by a fresh agent before it merges, whatever its tier.
 - A clean review of this change found that stacked PRs can't share a gate, that only merging, not gating, was still one at a time, and that older profiles would never gain the new lines. All three were fixed.
 - Brief wording moved from `SKILL.md` to the briefs, so the skill didn't grow.
+
+## 2027-01 · Desktop photo app, 17 stories, mid-build look (not finished)
+
+**Loop as run:** builder → one parallel review round → fixes, mostly by the builder's own session → second round → final gate by a fresh verifier who also tried to break the change → merge. Ran on the rules from before the standard briefs.
+
+**What worked, and stays:**
+- **The final verifier's own attempts to break the change** found real faults after every review had passed. Keep them, but put them before the full gate.
+- **Mixed reviewers** overlapped little.
+- **Writing down what blocks before a repeat gate** led to a pass or a clear finish line.
+
+**What went wrong:**
+- **The final gate became extra review rounds.** More than half of the first 12 stories failed their first one, and one took five runs. In at least 12 failed runs the test suite was green: the verifier found the fault by hand, usually after paying for the full run.
+- **Some gate fixes caused the next failure,** once through an extra nobody had asked for.
+- **About two thirds of builder cost came after reviews began,** mostly in long sessions that were sent the fixes.
+- **A small story was tiered by its size.** Its blocking faults were about privacy, sending twice and lost files.
+- **The early device check never happened,** as in an earlier epic, and nothing kept that in view. Stopping for it was rejected: a person may not be around.
+
+**Rules changed:**
+- The final verifier tries to break the fixes first, and runs the full gate only if nothing blocks. The brief says what blocks.
+- After a failed gate, only that fault is fixed.
+- Fixes always go to a fresh fixer.
+- Tier by the worst fault possible. Privacy, sending twice and paid services are heavy.
+- The device check is asked for once and never blocks. Until then, what is unproven stays listed, and the stories that rely on it come last.
+- Detail the briefs already held was cut from `SKILL.md`, so the skill didn't grow.

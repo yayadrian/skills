@@ -39,5 +39,6 @@ For each role give the exact model id, how to launch it (tool, provider and opti
 - Hot files:
 - Devlog (format, when to post):
 - Playtest setup and first-time users:
+- Not yet proven on a real device, and the stand-in used:
 - If speed is a risk: target device, target speed, and the settings to record with each on-device result (such as power-saving mode):
 - Copy style:
