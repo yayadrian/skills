@@ -16,10 +16,18 @@ Reviewers and the early-check verifier run single tests, not a gate. The lead ru
 - **Cut short** by a time limit with nothing failing: not green, but nothing to fix. If it was still queueing, queue again. If it was running, raise the limit, gate again and start a speed-up story.
 - **Group**: settled PRs that each branch straight from main and need no fixes. Gate a stacked PR after its parent lands.
   1. The final-gate verifier merges them in a scratch worktree and gates the combined tree. Members need no rebase unless they conflict.
-  2. If it goes red, split the group. Gate and merge each part in turn, so the second is gated on main with the first already in. A PR that clearly caused the failure goes back to its fixer; gate the rest again.
+  2. If it is blocked, the named PR goes back to a fixer; gate the rest again. If it goes red, split the group. Gate and merge each part in turn, so the second is gated on main with the first already in. A PR that clearly caused the failure goes back to its fixer; gate the rest again.
   3. Before the first merge, check that every head, and main's code, are still what the verifier reported. If not, gate again.
   4. Merge only the PRs that were tested, back to back in the tested order. The group's own merges don't count as main moving.
   5. After the last merge, compare `git rev-parse origin/main^{tree}` with the tested tree's hash. If they differ by more than docs, or you can't tell, have a final-gate verifier gate main before anything else is gated or merged. If main is red, fix it or revert the group first.
+
+## Lead: device check
+
+- When it is due, ask the user once, with a short checklist, then carry on. Nothing waits for it.
+- Until it is done, test with the most realistic stand-in available, such as real sample files. List what is unproven in the profile and in each progress update.
+- Build the stories that rely on it last, and keep their guesses in settings that are easy to change.
+- Anything that could harm a user's originals may merge, but stays switched off until tested for real.
+- What the check finds is fixed before new features.
 
 ## Every agent
 
@@ -63,6 +71,7 @@ Runs while planning. Output as a reviewer's.
 - Read the findings files yourself, and the lead's rulings (one file per PR works well): `<paths>`. A ruling beats a finding and the issue. Where there is no ruling, fix blocking and should-fix findings, plus cheap nits. Fix nothing else.
 - Each fix to a real bug gets a test proven to fail on the old code.
 - Gate: `<quick gate command>`, covering the specs you touched. The full gate runs once, after you.
+- After a blocked or red final gate, fix only that fault: every extra risks another gate.
 - If your task is only to rebase for the final gate, do that, and run the quick gate if there were conflicts.
 - Push to this branch only. In the PR body, correct what is out of date and fill in "Reviews": each finding, who raised it, and its outcome, with the reason if it was rejected or deferred.
 - Reply in under 150 words: start commit, new head commit, quick gate numbers and time, any change beyond the findings, and any ruling you couldn't follow.
@@ -84,8 +93,10 @@ Your task names one PR, a group in merge order, or the main branch itself, with 
   - One PR: its head. If `origin/<main branch>` is not an ancestor, stop and say so.
   - A group: start from `origin/<main branch>` and merge each PR's head in the given order. If one conflicts, run `git merge --abort`, leave it out and say so.
   - Main: `origin/<main branch>`.
-- Run `<full gate command>` once. It takes the gate lock itself: wait in the queue, for up to `<time limit>`.
+- Before the gate, recheck what the fixes touched and try to break it. If the fixes changed anything a user can see, use it again as that user would.
+  - These block: a broken promise in the issue, or anything worse than main. If you find one, finish the recheck, skip the gate and report **blocked**. In a group, name the PR.
+  - Report anything else for a later story. It doesn't block.
+- If nothing blocks, run `<full gate command>` once. It takes the gate lock itself: wait in the queue, for up to `<time limit>`.
   - If every PR named changes only spec files, not shared helpers or config: run those specs 10 times instead.
 - It is green if its only failures were listed as known flakes before it ran, and each passes 10 reruns alone on that head. Any other failure is red. If a time limit cut it short with nothing failing, report it as cut short, in the queue or while running: it is neither green nor red.
-- Recheck what the fixes touched. If they changed anything a user can see, use it again as that user would.
-- Edit nothing and push nothing. Reply with the base commit, each PR's head commit, the tested tree (`git rev-parse HEAD^{tree}`), exact test numbers, the gate's time without queueing, and what you rechecked.
+- Edit nothing and push nothing. Reply with **green**, **red**, **blocked** or **cut short**, then the base commit, each PR's head commit, the tested tree (`git rev-parse HEAD^{tree}`), exact test numbers, the gate's time without queueing, and what you rechecked.
